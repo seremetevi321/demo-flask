@@ -2,93 +2,254 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Instacart Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <title>Анализ покупок · Instacart</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 960px; margin: 30px auto; padding: 0 16px; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-    input, button { padding: 10px 12px; font-size: 16px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background: #f3f3f3; }
-    .muted { color: #666; }
-    .ok { color: #0a7a2f; font-weight: 700; }
-    .error { color: #b00020; font-weight: 700; }
-    pre { white-space: pre-wrap; background: #f8f8f8; padding: 12px; border-radius: 8px; }
+    :root {
+      color-scheme: light;
+      --page: #f6f7f1;
+      --paper: #fff;
+      --text: #192722;
+      --muted: #506159;
+      --line: #e2e8de;
+      --forest: #183528;
+      --green: #2a623f;
+      --leaf: #dcedcf;
+      --gold: #f6d47f;
+      --radius: 22px;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); line-height: 1.5; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.12; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #599161; outline-offset: 3px; }
+
+    .shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 27px 24px; }
+    .wordmark { display: inline-flex; align-items: center; gap: 11px; font-size: 1.2rem; font-weight: 760; letter-spacing: -.05em; text-decoration: none; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: var(--forest); }
+    .brand-mark::before { content: ""; width: 17px; height: 12px; border: 2px solid var(--leaf); border-top-width: 3px; border-radius: 2px 2px 6px 6px; transform: translateY(3px); }
+    .brand-mark::after { content: ""; width: 10px; height: 9px; margin-top: -17px; border: 2px solid var(--leaf); border-bottom: 0; border-radius: 6px 6px 0 0; }
+    .environment { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .83rem; font-weight: 600; }
+    .environment::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #4a8054; }
+    .environment.demo::before { background: #a76b23; }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(290px, .85fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 66px);
+      padding: clamp(28px, 5vw, 66px);
+      border-radius: 30px;
+      background: radial-gradient(ellipse at 82% 95%, #316041 0, transparent 53%), var(--forest);
+      color: #fff;
+    }
+    .hero::after { content: ""; position: absolute; z-index: -1; right: -210px; top: -225px; width: 440px; height: 440px; border: 1px solid #fff3; border-radius: 50%; box-shadow: 0 0 0 42px #fff1, 0 0 0 86px #fff1; pointer-events: none; }
+    .intro h1 { font-size: clamp(2.4rem, 5.2vw, 4.65rem); font-weight: 760; letter-spacing: -.075em; }
+    .intro h1 span { display: block; color: var(--gold); }
+    .intro p { max-width: 37ch; margin-top: 21px; color: #e0ebdc; font-size: clamp(.98rem, 1.4vw, 1.15rem); }
+    .hero.has-results { padding-block: clamp(23px, 3.5vw, 40px); }
+    .has-results .intro h1 { font-size: clamp(2rem, 4vw, 3.45rem); }
+    .has-results .intro h1 span { display: inline; }
+    .has-results .intro p { margin-top: 13px; }
+
+    .client-panel { padding: clamp(20px, 3vw, 31px); border: 1px solid #fff8; border-radius: var(--radius); background: var(--paper); color: var(--text); box-shadow: 0 10px 24px #10271a25; }
+    .client-panel h2, .panel h2 { font-size: clamp(1.37rem, 2.4vw, 1.8rem); font-weight: 730; letter-spacing: -.045em; }
+    .client-panel .help { margin: 9px 0 19px; color: var(--muted); font-size: .92rem; }
+    label { display: block; margin-bottom: 6px; font-size: .86rem; font-weight: 660; }
+    input, button { font: inherit; }
+    input { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid #c9d6c9; border-radius: 11px; color: var(--text); background: #f8faf6; }
+    input::placeholder { color: var(--muted); }
+    input:focus { border-color: var(--green); background: #fff; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 10px 16px; border: 1px solid transparent; border-radius: 11px; background: var(--green); color: #fff; cursor: pointer; font-weight: 675; transition: background .16s ease, box-shadow .16s ease; }
+    .button:hover { background: var(--forest); }
+    .button:active { box-shadow: inset 0 2px 6px #0003; }
+    .login .button { width: 100%; margin-top: 11px; }
+    .button.secondary { border-color: #d7e2d5; background: #f4f8f2; color: var(--forest); }
+    .button.secondary:hover { background: #e2eedd; }
+    .session-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .session-id { margin-top: 11px; color: var(--muted); }
+    .session-id strong { display: inline-block; padding: 1px 8px; border-radius: 7px; background: var(--leaf); color: var(--forest); font-variant-numeric: tabular-nums; }
+    .alert { margin-top: 17px; padding: 13px 15px; border: 1px solid #edc4b8; border-radius: 11px; color: #812c23; background: #fff4f0; font-size: .9rem; font-weight: 630; overflow-wrap: anywhere; }
+    .demo-note { margin: 17px 0 0; padding-left: 12px; border-left: 2px solid #cbad6b; color: var(--muted); font-size: .82rem; }
+
+    .results { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr); align-items: start; gap: 19px; margin-top: 23px; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .panel-heading { display: flex; justify-content: space-between; align-items: start; gap: 14px; padding: 22px 22px 17px; }
+    .panel-heading p { margin-top: 7px; color: var(--muted); font-size: .88rem; }
+    .results .panel-heading h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); }
+    .table-scroll { overflow-x: auto; border-radius: 0 0 var(--radius) var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    th, td { padding: 11px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+    thead th { background: #f1f5ee; color: var(--muted); font-size: .72rem; font-weight: 680; }
+    th:first-child, td:first-child { padding-left: 22px; }
+    th:last-child, td:last-child { padding-right: 22px; }
+    tbody tr:hover { background: #f8faf6; }
+    .rank { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+    .product { font-weight: 675; }
+    .category, .department-en { color: var(--muted); }
+    .department-en { display: block; font-size: .73rem; }
+    .count { min-width: 44px; font-weight: 715; font-variant-numeric: tabular-nums; }
+    .order-bar { display: block; width: min(56px, 100%); height: 4px; margin-top: 5px; border-radius: 5px; background: #e8eee6; }
+    .order-bar::before { display: block; width: var(--order-share); height: 100%; border-radius: inherit; background: #61915b; content: ""; }
+
+    .narrative { display: grid; min-width: 0; gap: 13px; }
+    .recommendation-panel { padding: 23px; border-color: #dce8d7; background: #eaf3e5; }
+    .recommendation-panel h2 { color: var(--forest); }
+    .recommendation { margin-top: 14px; color: #263d2c; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 19px; border-radius: inherit; cursor: pointer; color: var(--forest); font-size: .89rem; font-weight: 670; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; flex: 0 0 8px; height: 8px; margin-right: 3px; border-right: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(45deg) translateY(-2px); }
+    details[open] summary::after { transform: rotate(225deg); }
+    pre { max-height: 28rem; overflow: auto; margin: 0; padding: 16px 19px; border-top: 1px solid var(--line); background: #f8faf7; border-radius: 0 0 var(--radius) var(--radius); font: .82rem/1.6 ui-monospace, "Cascadia Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .footer { margin-top: 24px; padding: 16px 0 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: .77rem; }
+    .footer a { text-underline-offset: .17em; }
+
+    @media (max-width: 880px) {
+      .results { grid-template-columns: minmax(0, 1fr); }
+      .narrative { grid-row: 1; }
+    }
+    @media (max-width: 690px) {
+      .shell { width: calc(100% - 32px); }
+      .masthead { padding-block: 16px; }
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; border-radius: 23px; }
+      .intro p { margin-top: 12px; }
+      .panel-heading, .recommendation-panel { padding-inline: 17px; }
+      .table-scroll { overflow-x: visible; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      tbody, tbody tr { display: block; }
+      tbody tr { display: grid; grid-template-columns: 2ch minmax(0, 1fr) max-content; column-gap: 9px; row-gap: 2px; padding: 12px 17px; border-top: 1px solid var(--line); }
+      tbody td { border: 0; padding: 0; }
+      tbody td:first-child, tbody td:last-child { padding: 0; }
+      .rank { grid-column: 1; grid-row: 1; padding-top: 1px; }
+      .product { grid-column: 2; grid-row: 1; }
+      .category { grid-column: 2; grid-row: 2; }
+      .department { grid-column: 2; grid-row: 3; }
+      .department-en { display: inline; margin-left: .3em; }
+      .count { grid-column: 3; grid-row: 1 / span 3; min-width: 0; text-align: right; }
+      .count::after { display: block; color: var(--muted); content: "заказов"; font-size: .65rem; font-weight: 500; }
+      .order-bar { width: 37px; margin-left: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
   </style>
 </head>
 <body>
-  <h1>Instacart demo: Loginom + Flask + GigaChat</h1>
+  <div class="shell">
+    <header class="masthead">
+      <a class="wordmark" href="{{ url_for('index') }}"><span class="brand-mark" aria-hidden="true"></span>Instacart</a>
+      <span class="environment{{ ' demo' if demo_mode }}">{{ 'Деморежим' if demo_mode else 'Анализ покупок' }}</span>
+    </header>
 
-  <div class="card">
-    <h2>1. Авторизация клиента</h2>
-    <form method="post" action="/login">
-      <input type="number" name="user_id" placeholder="Введите user_id" required>
-      <button type="submit">Авторизоваться</button>
-    </form>
-    {% if user_id %}
-      <p class="ok">Текущий клиент: {{ user_id }}</p>
-      <form method="post" action="/logout">
-        <button type="submit">Выйти</button>
-      </form>
-    {% else %}
-      <p class="muted">Клиент не выбран</p>
-    {% endif %}
+    <main>
+      <section class="hero{{ ' has-results' if products }}" aria-labelledby="page-title">
+        <div class="intro">
+          {% if products %}
+            <h1 id="page-title">Покупки клиента <span>№{{ user_id }}</span></h1>
+            <p>Частые покупки и идеи для следующей корзины.</p>
+          {% else %}
+            <h1 id="page-title">Рекомендации <span>по покупкам</span></h1>
+            <p>Узнайте, что клиент заказывает чаще всего, и получите идеи для его следующей корзины.</p>
+          {% endif %}
+        </div>
+
+        <section class="client-panel" aria-labelledby="client-title">
+          {% if user_id %}
+            <h2 id="client-title">Профиль клиента</h2>
+            <p class="session-id">Текущий клиент <strong>№{{ user_id }}</strong></p>
+            <div class="session-actions">
+              <form method="post" action="{{ url_for('history') }}">
+                <button class="button" type="submit">Запустить анализ <span aria-hidden="true">↗</span></button>
+              </form>
+              <form method="post" action="{{ url_for('logout') }}">
+                <button class="button secondary" type="submit">Выйти</button>
+              </form>
+            </div>
+          {% else %}
+            <h2 id="client-title">Выбор клиента</h2>
+            <p class="help" id="client-help">Введите ID из базы Instacart.</p>
+            <form class="login" method="post" action="{{ url_for('login') }}">
+              <label for="user_id">ID клиента</label>
+              <input id="user_id" type="number" name="user_id" min="1" max="2147483647" step="1" inputmode="numeric" placeholder="Например, 1" aria-describedby="client-help"{% if error %} aria-invalid="true"{% endif %} required>
+              <button class="button" type="submit">Авторизоваться <span aria-hidden="true">→</span></button>
+            </form>
+          {% endif %}
+          {% if error %}
+            <p class="alert" role="alert">{{ error }}</p>
+          {% endif %}
+        </section>
+      </section>
+
+      {% if demo_mode %}
+        <p class="demo-note">Покупки взяты из тестовой базы. Рекомендации подготовлены заранее.</p>
+      {% endif %}
+
+      {% if products or recommendation or prompt_text %}
+        <div class="results">
+          {% if products %}
+            {% set top_count = ([1] + (products | map(attribute='order_count') | map('int') | list)) | max %}
+            <section class="panel" aria-labelledby="history-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="history-title">Топ-10 товаров клиента</h2>
+                  <p>По числу заказов, в которых встречается товар.</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table role="table" aria-labelledby="history-title">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th scope="col" role="columnheader">№</th>
+                      <th scope="col" role="columnheader">Товар</th>
+                      <th scope="col" role="columnheader">Категория</th>
+                      <th scope="col" role="columnheader">Отдел</th>
+                      <th scope="col" role="columnheader">Заказов</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {% for p in products %}
+                      <tr role="row">
+                        <td class="rank" role="cell">{{ loop.index }}</td>
+                        <td class="product" role="cell">{{ p.product_name }}</td>
+                        <td class="category" role="cell">{{ p.aisle }}</td>
+                        <td class="department" role="cell">{{ p.department_rus }}<span class="department-en" lang="en">{{ p.department }}</span></td>
+                        <td class="count" role="cell">{{ p.order_count }}<span class="order-bar" aria-hidden="true" style="--order-share: {{ ((p.order_count | int) / top_count * 100) | round }}%"></span></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          {% endif %}
+
+          {% if recommendation or prompt_text %}
+            <div class="narrative">
+              {% if recommendation %}
+                <section class="panel recommendation-panel" aria-labelledby="recommendation-title">
+                  <h2 id="recommendation-title">{{ 'Пример рекомендации' if demo_mode else 'Рекомендация GigaChat' }}</h2>
+                  <p class="recommendation">{{ recommendation }}</p>
+                </section>
+              {% endif %}
+              {% if prompt_text %}
+                <details class="panel">
+                  <summary>{{ 'Пример запроса к GigaChat' if demo_mode else 'Запрос, отправленный в GigaChat' }}</summary>
+                  <pre>{{ prompt_text }}</pre>
+                </details>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+
+    <footer class="footer">Данные <a href="https://www.kaggle.com/competitions/instacart-market-basket-analysis">Instacart Market Basket Analysis</a></footer>
   </div>
-
-  <div class="card">
-    <h2>2. Демо-сервис</h2>
-    <p class="muted">Получить топ-10 товаров клиента из Loginom и передать их в промпт GigaChat.</p>
-    <form method="post" action="/history">
-      <button type="submit">Запустить анализ</button>
-    </form>
-  </div>
-
-  {% if error %}
-    <div class="card"><p class="error">{{ error }}</p></div>
-  {% endif %}
-
-  {% if products %}
-    <div class="card">
-      <h2>3. Топ-10 товаров клиента</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Товар</th>
-            <th>Aisle</th>
-            <th>Department</th>
-            <th>Department (RU)</th>
-            <th>Order count</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in products %}
-          <tr>
-            <td>{{ loop.index }}</td>
-            <td>{{ p.product_name }}</td>
-            <td>{{ p.aisle }}</td>
-            <td>{{ p.department }}</td>
-            <td>{{ p.department_rus }}</td>
-            <td>{{ p.order_count }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% endif %}
-
-  {% if prompt_text %}
-    <div class="card">
-      <h2>4. Текст, который ушёл в промпт</h2>
-      <pre>{{ prompt_text }}</pre>
-    </div>
-  {% endif %}
-
-  {% if recommendation %}
-    <div class="card">
-      <h2>5. Ответ GigaChat</h2>
-      <pre>{{ recommendation }}</pre>
-    </div>
-  {% endif %}
 </body>
 </html>

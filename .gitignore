@@ -1,6 +1,10 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 .ipynb_checkpoints/
-*.sqlite
+*.sqlite*
+*.lgp.lck
+*.lgp.autosave
 .DS_Store
