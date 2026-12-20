@@ -2,7 +2,7 @@
 
 Шереметьев Илья, ИСТ-05. Пользователь вводит `user_id`. Flask проверяет его методом `CheckUserId`, запрашивает до десяти частых покупок через `GetUserHistory` и передаёт их в GigaChat. На странице показаны таблица, текст запроса и рекомендация. Тот же результат доступен через `POST /api/history` с cookie сессии.
 
-На macOS не нужно устанавливать Loginom: приложение обращается к опубликованным методам по REST API. В репозитории сохранён мой пакет `instacart_ws_sheremetev.lgp` и есть SQL-запросы для обоих методов. Для запуска по умолчанию в `.env.example` указан доступный учебный пакет `instacart_ws_maksimov`, на котором выполнялись проверки ноутбука. После публикации собственного пакета достаточно заменить `LOGINOM_URL` на его адрес без имени метода.
+На macOS приложение обращается к Loginom по REST API. Пакет `instacart_ws_sheremetev.lgp` опубликован из папки `ICT05/Sheremetev_Ilya`. SQL-запросы обоих методов лежат в `loginom/`. Для этой папки путь к базе Instacart в настройках подключения пакета указан как `../../datasets/instacart_db.sqlite`. В `.env.example` и Amvera используется один базовый адрес `https://edu.loginom.dev/lgi/rest/instacart_ws_sheremetev`. [Методы пакета Loginom](https://edu.loginom.dev/lgi/rest/instacart_ws_sheremetev/help)
 
 ## Проверка на Mac без аккаунтов
 
@@ -40,7 +40,7 @@ cp .env.example .env
 
 ## Публикация в Amvera
 
-Приложение развёрнуто в регионе `Moscow-1`. 20 декабря 2026 года по HTTPS проверены вход для `user_id=1`, вывод десяти товаров и ответ GigaChat, отказ для `user_id=999999999` и выход из сессии. После проверки контейнер остановлен для экономии баланса. Для повторной проверки запустите проект в панели Amvera. [Адрес приложения](https://demo-flask-ilya55.msk1.amvera.tech/) · [Панель проекта](https://cloud.amvera.ru/projects/applications/msk1/~/ilya55/demo-flask)
+Приложение развёрнуто в регионе `Moscow-1`. 20 декабря 2026 года по HTTPS проверены вход для `user_id=1`, вывод десяти товаров и ответ GigaChat, отказ для `user_id=999999999` и выход из сессии. Этот прогон использовал учебный пакет `instacart_ws_maksimov`. После публикации `instacart_ws_sheremetev` оба метода нового пакета проверены напрямую, и `LOGINOM_URL` в Amvera обновлён. [Адрес приложения](https://demo-flask-ilya55.msk1.amvera.tech/) · [Панель проекта](https://cloud.amvera.ru/projects/applications/msk1/~/ilya55/demo-flask)
 
 Конфигурация `amvera.yml` устанавливает зависимости и запускает Gunicorn на порту 8000. `LOGINOM_URL` и `SESSION_COOKIE_SECURE=true` заданы в переменных запуска, а `GIGA_KEY` и `SECRET_KEY` сохранены в секретах Amvera. При публикации из этого репозитория сохраните папки `templates`, `certs`, `demo` и `loginom`. В проверенной облачной сборке пути в трёх модулях адаптированы к загрузке файлов в корень через интерфейс Amvera.
 
